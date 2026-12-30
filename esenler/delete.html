@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Esenler hesap ve veri silme</title><style>:root{color-scheme:light dark}body{font:17px/1.6 system-ui,sans-serif;max-width:44rem;margin:0 auto;padding:2rem 1.2rem}h1{line-height:1.2}h2{margin-top:2.2rem;font-size:1.2rem}a{color:#1f5fcb}table{border-collapse:collapse;width:100%;font-size:.92em}th,td{border:1px solid #8886;padding:.45rem .6rem;text-align:left;vertical-align:top}button{font:inherit;font-weight:700;padding:.7rem 1rem;border:0;border-radius:.7rem;background:#1f5fcb;color:#fff;cursor:pointer}button.red{background:#c62f37}button:disabled{opacity:.5}input{font:inherit;width:100%;box-sizing:border-box;padding:.6rem;border-radius:.6rem;border:1px solid #888}.box{border:1px solid #8886;border-radius:1rem;padding:1rem 1.2rem;margin:1rem 0}#msg{font-weight:700}@media(prefers-color-scheme:dark){a{color:#8db6ff}}</style></head><body>
+<h1>Esenler hesabını ve verilerini sil</h1>
+<p>Silinince firman, puanların, bulut kaydın, kooperatif üyeliğin, mesajların, tekliflerin, hakkındaki şikâyetler ve bağlı Google/Apple hesabının e-postası kalıcı olarak gider. Telefonundaki oyun kaydı etkilenmez. App Store satın almaları Apple'da kalır.</p>
+<div class="box"><h2 style="margin-top:0">Oyun yüklüyse</h2><p>Menü &gt; Ayarlar &gt; <b>Hesabımı ve çevrim içi verilerimi sil</b>.</p></div>
+<div class="box"><h2 style="margin-top:0">Google hesabını bağladıysan</h2><p id="who">Bağladığın Google hesabıyla giriş yap, sonra silmeyi onayla.</p><button id="google">Google ile giriş yap</button> <button id="del" class="red" hidden>Evet, her şeyi kalıcı olarak sil</button></div>
+<div class="box"><h2 style="margin-top:0">Aktarma kodun varsa</h2><p>Oyundaki "Hesap ve bulut kayıt" bölümünden aldığın kod:</p><input id="code" autocomplete="off" spellcheck="false" placeholder="xxxxxxxx-xxxx-…"><p><button id="delcode" class="red">Kodla kalıcı olarak sil</button></p></div>
+<div class="box"><h2 style="margin-top:0">Hiçbiri yoksa ya da Apple ile girdiysen</h2><p>Firma adını yazarak <a href="mailto:haknurd@gmail.com">haknurd@gmail.com</a> adresine "Esenler hesabımı sil" de. Hesabın sana ait olduğunu doğrulayıp en geç 30 gün içinde sileriz.</p></div>
+<p id="msg" role="status"></p>
+<div lang="en"><h2>In English</h2><p>Delete your Esenler account and data: in the game (Menu &gt; Settings), by signing in above with the Google account you linked, with your transfer code, or by emailing <a href="mailto:haknurd@gmail.com">haknurd@gmail.com</a>. All server data is permanently removed.</p></div>
+<p><a href="privacy.html">Gizlilik politikası / Privacy policy</a></p>
+<script>
+const U='https://ytcuflftuzbrzfrzwncx.supabase.co',K='sb_publishable_IlZhCTKpd8IGe6K_BSR3bg_FN61z75T',$=i=>document.getElementById(i),say=t=>$('msg').textContent=t;
+const rpc=async(f,b,t)=>{const r=await fetch(U+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+(t||K),'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw 0};
+let tok=new URLSearchParams(location.hash.slice(1)).get('access_token');
+if(tok){history.replaceState(null,'',location.pathname);$('google').hidden=true;$('del').hidden=false;
+fetch(U+'/auth/v1/user',{headers:{apikey:K,Authorization:'Bearer '+tok}}).then(r=>r.json()).then(u=>{$('who').textContent=(u.email||'Hesabın')+' ile giriş yaptın. Silme geri alınamaz.'})}
+$('google').onclick=()=>{location.href=U+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname)};
+$('del').onclick=async()=>{$('del').disabled=true;try{await rpc('delete_my_account',{},tok);say('Hesabın ve verilerin silindi.')}catch(e){$('del').disabled=false;say('Silinemedi. Yeniden giriş yap ya da bize yaz.')}};
+$('delcode').onclick=async()=>{const m=$('code').value.trim().match(/^([0-9a-f-]{36})\.([0-9a-f]{40})$/i);if(!m)return say('Kod hatalı.');if(!confirm('Bu koda ait her şey kalıcı olarak silinecek. Emin misin?'))return;try{await rpc('delete_me',{p_id:m[1].toLowerCase(),p_secret:m[2].toLowerCase()});say('Hesabın ve verilerin silindi.')}catch(e){say('Bu koda ait hesap bulunamadı.')}};
+</script>
+</body></html>
